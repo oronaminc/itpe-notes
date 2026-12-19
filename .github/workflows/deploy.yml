@@ -21,6 +21,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: 머리말 문법 보정 (빌드용 사본만)
+        run: python3 .quartz/fix_frontmatter.py .
       - uses: quartz-community/action@v1
         with:
           directory: .
