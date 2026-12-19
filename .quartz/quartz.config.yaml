@@ -1,0 +1,22 @@
+# 공개 사이트(Quartz 5) 설정 — 기본 설정에서 바꾼 것만 적음
+extends: default
+configuration:
+  pageTitle: 기술사 노트
+  locale: ko-KR
+  baseUrl: oronaminc.github.io/itpe-notes
+  analytics: null
+  ignorePatterns:
+    - .obsidian
+    - .quartz
+    - .github
+    - private
+    - templates
+  theme:
+    typography:
+      header: Noto Sans KR
+      body: Noto Sans KR
+      code: IBM Plex Mono
+plugins:
+  # 페이지마다 미리보기 이미지를 만드는 기능 — 빌드가 오래 걸려 끔
+  - source: "@quartz-community/og-image"
+    enabled: false

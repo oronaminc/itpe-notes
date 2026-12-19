@@ -1,0 +1,727 @@
+---
+tags: [마인드맵, 상세]
+description: IT경영 상세 마인드맵 — 정관 1순위 15토픽, 상위 토픽 → 토픽 → 키워드·목차·표 항목·두음 + 약어 풀이. build_onepage_map.py 자동 생성
+---
+# 상세 마인드맵 — IT경영 (1순위 15토픽)
+
+> 원천: [[마인드맵_1순위_IT경영]] (4기 서브노트 목차·표) · 상위 토픽 = 을지심화반 4기 토픽리스트 대분류 · 약어 = 약어사전 + 약어_보충(Claude) · 다시 만들기 `python3 9_시스템/tools/build_onepage_map.py`
+
+![[마인드맵_상세_IT경영.pdf]]
+
+```mindelixir
+- IT경영
+  - IT서비스 관리
+    - SLA(협약서)  [MG_008 · 중요도 중]
+      - 키워드
+        - 기본계약서
+        - 서비스 카탈로그
+        - SoW (Statement of Works)
+        - SLM (Service Level Metr…
+        - SLO (Service Level Obje…
+        - SLM (Service Level Meas…
+        - SLR (Service Level Repo…
+        - 보상체계
+      - I. 개요
+        - 가. 정의
+          - IT 서비스 제공 업체와 사용 업체 간 서비스 수준에…
+          - IT Outsourcing 서비스 수준을 정량적으로 …
+        - 나. SLM의 관계
+      - II. 도입 프로세스 및 절차
+        - 가. 도입 프로세스
+          - 네트워크나 시스템 뿐만 아니라 애플리케이션까지 포함해…
+          - SLA에서 정의한 서비스에 대해 정확히 성과 측정 평…
+        - 나. 도입 절차
+          - SLA는 계획, 구축, 운영의 단계로 수행되며 사전에…
+          - SLA 도입 절차 시 다음의 사항을 유의해야 함
+      - III. 하드웨어, 소프트웨어 및 네트워크 운영…
+        - SLA 지표를 선정하기 위해서는 측정항목의 목적, 측…
+      - IV. 개념도 및 구성요소
+        - 가. 개념도
+        - 나. 구성요소
+          - 기 · 기본 계약서
+          - S · SoW (Statement of Work)
+          - 서 · 서비스 수준 관리지표 (Service Leve…
+          - 서 · 서비스 목표 수준 (SLO)
+          - 서 · 서비스 성과 측정 기준 (Measurement)
+          - 서 · 서비스 수준보고 (Service Level R…
+          - 보 · 보상체계
+          - 두음: 기S서서서서보
+      - V. 보상체계 설명 및 적용 사례
+        - 가. 보상체계 설명
+          - P · Penalty Incentive 관리체계
+          - S · SIP (Service Improvement …
+          - A · Annual Reset
+          - 두음: PSA
+        - 나. 지표별 개선을 위한 적용 사례
+          - 서 · 서버가동률
+          - 장 · 장애 복구 시간
+          - 오 · 오류 접속 건수
+          - 오 · 오류 처리 dbf
+          - 가 · 가동률
+          - 합 · 합계
+          - 두음: 서장오오가합
+      - 암기법 (원본)
+        - 기소카 메오메보
+      - 기출 정관 137·123
+      - 약어 풀이
+        - SLA = Service Level Agreement (서비스 수준 협약)
+        - SoW = Statement of Work (과업내용서)
+        - SLM = Service Level Management (서비스 수준 관리)
+        - SLO = Service Level Objective (서비스 수준 목표)
+        - SLR = Service Level Requirements (서비스 수준 요구사항 (ITIL))
+        - IT = Information Technology (정보기술)
+        - SIP = Service Improvement Plan (서비스 개선 계획)
+    - RFI / RFP / Proposal / RFQ  [MG_016 · 중요도 상]
+      - 키워드
+        - RFI
+        - RFP
+        - Proposal
+        - 공공 소프트웨어 사업 제안 요청서 작성 가…
+      - I. 발주프로세스 및 제안절차
+      - II. RFI의 개요
+        - 개 · 개념
+        - 목 · 목적
+        - 작 · 작성사항
+        - 고 · 고려사항
+        - 두음: 개목작고
+      - III. RFP의 개요 및 작성 프로세스
+        - 가. RFP의 개요
+          - 개 · 개념
+          - 목 · 목적
+          - 작 · 작성사항
+          - 고 · 고려사항
+          - 두음: 개목작고
+        - 나. RFP 작성 프로세스
+          - 프 · 프로세스
+          - 항 · 항 목
+          - 사 · I. 사업의 개요
+          - 제 · II. 제안 프로젝트 일정
+          - 정 · III. 정보 요구내역
+          - 기 · IV. 기술적 환경 정의
+          - 제 · V. 제안서 관련 요구사항
+          - 두음: 프항사제정기제
+      - IV. 제안서의 개요
+        - 개 · 개념
+        - 작 · 작성방법
+        - 작 · 작성사항
+        - 두음: 개작작
+      - V. RFI, RFP, 제안서 비교
+        - 목 · 목적
+        - 내 · 내용
+        - 대 · 대상
+        - 특 · 특징
+        - 두음: 목내대특
+      - 기출 정관 121
+      - 약어 풀이
+        - RFI = Request for Information (정보 요청서)
+        - RFP = Request for Proposal (제안요청서)
+        - RFQ = Request for Quotation (견적 요청서)
+  - 거버넌스
+    - IT-Governance  [MG_022 · 중요도 상]
+      - 키워드
+        - 5개 도메인(전략적 연계, 가치제공, 위험…
+      - I. 개요
+        - 기업의 전략과 목표에 부합되도록 IT와 관련된 Res…
+        - 기업지배구조의 일부로서 기업의 전략과 목표 달성을 위…
+      - II. 프레임워크 및 구성요소
+        - 리 · 리더십 (Leadership)
+        - 조 · 조직구조 (organizational stru…
+        - 프 · 프로세스 (process)
+        - 두음: 리조프
+        - 전 · 전략적 연계 (Strategic Alignme…
+        - 가 · 가치제공 (Value Delivery)
+        - 위 · 위험관리 (Risk Management)
+        - 지 · 지원관리 (Resource Management)
+        - 성 · 성과측정 (Performance Managem…
+        - 두음: 전가위지성
+      - III. 관련 국제 표준 및 참조모델
+        - C · COBIT
+        - E · EA ITA
+        - C · CMMI SPICE
+        - I · ITIL
+        - I · IT BSC
+        - 두음: CECII
+      - 암기법 (원본)
+        - [전가위자성]
+      - 기출 정관 134
+      - 약어 풀이
+        - IT = Information Technology (정보기술)
+        - COBIT = Control Objectives for Information and Related Technologies (정보 및 관련 기술 통제 목표)
+        - EA = Enterprise Architecture (전사 아키텍처)
+        - ITA = Information Technology Architecture (정보기술아키텍처 (공공 EA의 법)
+        - CMMI = Capability Maturity Model Integration (능력 성숙도 모델 통합)
+        - SPICE = Software Process Improvement and Capability dEtermination (SW 프로세스 개선·능력 결정 ()
+        - ITIL = IT Infrastructure Library (IT 인프라 라이브러리)
+        - BSC = Balanced Scorecard (균형성과표)
+  - 경영전략
+    - BSC  [MG_029 · 중요도 중]
+      - 키워드
+        - 재무적관점
+        - 고객관점
+        - 내부 프로세스 관점
+        - 학습과 성장 관점
+        - 비재무적 관점
+        - 핵심성과지표(KPI)
+      - I. 개요
+        - 가. 정의
+          - 재무적 관점과 고객, 내부프로세스, 학습과 성장측면의…
+        - 나. 특징
+          - 지 · 지표간 균형
+          - 전 · 전략 연계
+          - 전 · 전략 의사소통
+          - 두음: 지전전
+      - II. 구성도 및 구성요소
+        - 가. 구성도
+        - 나. 구성요소
+          - 재 · 재무적관점
+          - 고 · 고객관점
+          - 내 · 내부 프로세스 관점
+          - 학 · 학습과 성장 관점
+          - 두음: 재고내학
+      - 암기법 (원본)
+        - 재고내학
+      - 기출 정관 127·125
+      - 약어 풀이
+        - BSC = Balanced Scorecard (균형성과표)
+        - KPI = Key Performance Indicator (핵심성과지표)
+    - Decision Tree  [MG_040 · 중요도 상]
+      - 키워드
+        - Root node
+        - Parent node
+        - Child node
+        - Terminal node(Leaf)
+        - Branch
+      - I. 개요
+        - 가. 의사결정트리의 정의
+          - 관찰된 데이터로부터 분할기준 속성을 판별하고, 속성에…
+        - 나. 의사결정나무의 특징
+          - 주어진 데이터를 분류하는 목적으로 사용되지만 예측하는…
+          - 목표 변수가 범주형일 경우 사용
+      - II. 구성도 및 구성요소
+        - 가. 구성도
+          - 순환적 분할 방식을 이용하여 나무를 구축하는 방법
+        - 나. 구성요소
+          - 노 · 노드
+          - 가 · 가지
+          - 두음: 노가
+      - III. 의사결정나무의 형성 과정
+        - 가. 의사결정나무의 형성 사례
+          - 최 · 최적 분할속성 선정
+          - 분 · 분할 속성에 따른 분류
+          - 하 · 하위 분할속성 선정
+          - 동 · 동일한 분류결과 정리
+          - 두음: 최분하동
+        - 나. 의사결정나무의 활용 분야
+          - 세 · 세분화
+          - 분 · 분류 및 예측
+          - 차 · 차원 축소 및 변수 선택
+          - 교 · 교호작용 효과 파악
+          - 범 · 범주의 병합
+          - 두음: 세분차교범
+      - IV. 의사결정나무의 장단점
+      - V. 가. 의사결정나무의 장점
+        - 해 · 해석의 용이성
+        - 교 · 교호효과의 해석
+        - 비 · 비모수적 모형
+        - 분 · 분류결과 직관성
+        - 두음: 해교비분
+        - 가. 의사결정나무의 단점
+          - 불 · 불안정성
+          - 비 · 비연속성
+          - 비 · 비안정성
+          - 낮 · 낮은 정확도
+          - 두음: 불비비낮
+      - 기출 정관 117
+    - Design Thinking  [MG_046 · 중요도 중]
+      - 키워드
+        - 공감
+        - 인간중심적 사고
+        - Empathize
+        - Define
+        - Ideate
+        - Prototype
+        - Test 문제해결방법론
+      - I. 디자인 씽킹의 핵심요소 및 프로세스
+        - 가. 디자인 씽킹의 핵심요소
+          - 사람들이 진정 원하는 것 (Desirability),…
+        - 나. 디자인 씽킹의 적용 프로세스
+        - 다. 디자인씽킹의 프로세스 상세 설명
+          - E · Empathy (공감)
+          - D · Define (문제정의)
+          - I · Ideate (아이디어도출)
+          - P · Prototype (프로토타이핑)
+          - T · Test (실험하기)
+          - 두음: EDIPT
+      - II. 디자인씽킹과 비즈니스씽킹의 비교
+        - 디자인 씽킹과 비즈니스 씽킹은 서로 반대되는 것이 아…
+      - III. 디자인 씽킹적용시 고려사항
+        - 인 · 인간중심 공감사고 필요
+        - 커 · 커뮤니케이션 중시
+        - 프 · 프토토타입 기반 개선반복
+        - 가 · 가능한 많은 솔루션 도출
+        - 두음: 인커프가
+      - 기출 정관 124·119
+    - ISP  [MG_052 · 중요도 상]
+      - 키워드
+        - 환경분석
+        - 현황분석
+        - 정보화 비전 및 전략 수립
+        - 목표모델 설계
+        - 통합 이행 계획
+        - 사업타당성
+        - 실현가능성
+        - 규모적정성
+      - I. 개요
+        - 조직의 중장기 마스터 플랜을 지원하기 위한 정보시스템…
+        - 정보화 사업 기획 단계의 내실화, 재정투자관리 효율화…
+      - II. 수행절차 및 내용
+        - 가. 수행 절차
+          - ISP수립 시 기본적인 단계이고 개별방법론에 따라 순…
+        - 나. 수행 내용
+          - 환 · 환경 분석
+          - 현 · 현황 분석(AS-IS 분석)
+          - 정 · 정보화 비전 및 전략 수립
+          - 목 · 목표모델설계 (TO-BE 모델)
+          - 통 · 통합 이행계획
+          - 추 · 추가 활동
+          - 두음: 환현정목통추
+      - III. 검토를 위한 주요 구성항목
+        - 가. 검토를 위한 구성항목
+          - 필 · ① 필요성
+          - 시 · ② 시급성
+          - 중 · ③ 중복성
+          - 사 · ① 사업추진 여건
+          - 기 · ② 기술 적정성
+          - S · ① SW사업 대가산정 가이드
+          - 정 · ② 정보시스템 하드 웨어 규모산정 지침
+          - 두음: 필시중사기S정
+      - IV. 정보화전략계획 수립 공통가이드의 효과적…
+      - 암기법 (원본)
+        - 환형정목통, 사실규, 필시중, 사기, 대규
+      - 기출 정관 138·131·129·127·123
+      - 약어 풀이
+        - ISP = Information Strategy Planning (정보화전략계획)
+        - AS-IS = As-Is (현재 모습)
+        - TO-BE = To-Be (목표 모습)
+        - SW = Software (소프트웨어)
+    - ISMP  [MG_053 · 중요도 상]
+      - 키워드
+        - 대중
+        - 집단지성
+        - 온라인 비즈니스
+        - 롱테일 현상(Long Tail) [출처] …
+        - 집단지성
+        - 온라인 비즈니스
+        - 롱테일 현상(Long Tail) [출처] …
+        - 집단지성
+      - I. 정보시스템 마스터 플랜, ISMP 의 …
+        - 가. 정의
+          - 특정 SW 개발 사업에 대한 상세 분석과 제안요청서(…
+        - 나. 목적
+          - I · ISP 수행범위 한계점 해결
+          - 부 · 부적절 발주 관행 해결
+          - 요 · 요구사항 명확화
+          - 두음: I부요
+      - II. 수행 방법론 체계 및 절차
+        - 가. 수행 방법론 체계
+          - ISMP 수행 방법론 체계는 5단계로 구분되며, 반복…
+        - 나. 수행 절차
+          - 프 · 프로젝트 착 수 및 참여자 결정
+          - 정 · 정보시스템 방향성 수립
+          - 업 · 업무 및 정보 기술 요건 분석
+          - 정 · 정보시스템 구조 및 요건 정의
+          - 정 · 정보시스템 구축사업 이행방안 수립
+          - 두음: 프정업정정
+      - III. ISP, EA ITA, ISMP 의 비교
+        - 가. ISP, EA ITA, ISMP 의 상…
+          - 개 · 개념
+          - 목 · 목적
+          - 범 · 범위
+          - 주 · 주요활동
+          - 주 · 주요 산출물
+          - 두음: 개목범주주
+      - 기출 정관 130·129·125·119
+      - 약어 풀이
+        - ISMP = Information System Master Plan (정보시스템 마스터플랜)
+        - SW = Software (소프트웨어)
+        - ISP = Information Strategy Planning (정보화전략계획)
+        - EA = Enterprise Architecture (전사 아키텍처)
+        - ITA = Information Technology Architecture (정보기술아키텍처 (공공 EA의 법)
+    - ESG  [MG_070 · 중요도 중]
+      - 키워드
+        - 친환경
+        - 사회적 책임
+        - 지배구조
+        - 지속가능성
+      - I. 경영의 개념
+        - 가. 경영의 정의
+          - 환경(Environment), 사회(Social), …
+        - 나. CSR의 개념 비교
+          - 개 · 개념
+          - 관 · 관점
+          - 실 · 실행 방법
+          - 두음: 개관실
+      - II. 주요 지표와 IT기업에서의 ESG 경영…
+        - 가. 주요 지표
+          - 온 · 온실가스 폐기물 배출
+          - 에 · 에너지 사용
+          - 근 · 근로조건
+          - 정 · 정보보안
+          - 공 · 공정
+          - 경 · 경영진의 역할
+          - E · ESG 평가 체계
+          - 이 · 이해관계자 참여
+          - 두음: 온에근정공경E이
+        - 나. IT기업에서의 ESG 경영 요소
+          - 컴 · 컴퓨팅 에너지 사용량 감소
+          - 친 · 친환경 데이터센터
+          - 사 · 사이버 보안
+          - 데 · 데이터 프라이버시
+          - 기 · 기술발전에 따른 윤리 이슈 대응
+          - 두음: 컴친사데기
+      - III. 주요 IT기업의 ESG 경영 사례
+        - 네 · 네이버
+        - 카 · 카카오
+        - 삼 · 삼성SDS
+        - 마 · 마이크로소프트
+        - 엔 · 엔비디아
+        - 슈 · 슈나이더 일렉트릭
+        - 두음: 네카삼마엔슈
+      - 기출 정관 134·129·126
+      - 약어 풀이
+        - ESG = Environmental, Social, Governance (환경·사회·지배구조)
+        - CSR = Corporate Social Responsibility (기업의 사회적 책임)
+        - IT = Information Technology (정보기술)
+        - SDS = Software Defined Storage (소프트웨어 정의 스토리지)
+  - 경영지원 시스템
+    - SCM  [MG_079 · 중요도 중]
+      - 키워드
+        - SCP
+        - SCE
+        - SCI
+        - Value Chain
+        - 공급망 프로세스 관리
+        - Bullwhip Effect
+        - SCM2.0
+      - I. 공급 체인망의 통합적 관리, SCM
+        - 가. 정의
+          - 물품의 공급자에서부터 고객까지 거래와 관련된 정보, …
+        - 나. 목적
+          - V · Value Chain 통합관리
+          - 비 · 비용절감
+          - 수 · 수익증대
+          - 효 · 효율성 증대
+          - 두음: V비수효
+      - II. 개념도 및 구성요소
+        - 가. 개념도
+          - 공급자와 소비자간의 공급망을 계획하고, 실제 공급망에…
+        - 나. 구성요소
+      - III. 효율적인 SCM 구성도 및 주요기술
+        - 가. 구성도
+          - CRM을 통하여, 고객 수요정보 성향 분석을 수집함
+          - SRM을 통하여 공급업체간 물류 및 현금, 정보의 흐…
+        - 나. 주요 기술
+          - E · EC
+          - E · EDI
+          - E · EFT
+          - R · RFID
+          - D · DW DM
+          - E · ERP
+          - A · ABC
+          - 두음: EEERDEA
+      - IV. 최근 이슈
+        - 가. 수요예측 이슈
+        - 나. Global SCM
+          - 협력사는 물론, 전 세계에 분산되어있는 각 법인 간의…
+      - V. 도입절차 및 체크리스트
+        - 가. 도입 절차
+        - 나. 도입을 위한 체크리스트
+          - 점 검 항 목
+            - 전 · 전략수립
+            - 정 · 정보시스템구축
+            - 고 · 고객 및 공급업체와의 파트너쉽
+            - 파 · 파일럿수행
+            - 성 · 성과측정방법
+            - 두음: 전정고파성
+          - SCM
+            - 공 · 공급망 관리
+            - 수 · 수요계획실행관리
+            - S · SCM 먼저 등장
+            - 원 · 원초적 공급망 관리
+            - 두음: 공수S원
+          - ERP
+            - 업 · 업무 프로세스 중심
+            - 재 · 재무, 회계 및 기업자산관리기능
+            - T · Transaction처리중심
+            - 제 · 제조, 공공, 금융 등의 전 업종
+            - 대 · 대기업위주, 중소기업경우ROI필요
+            - 업 · 업무프로세스단축, 인건비감소
+            - 두음: 업재T제대업
+      - 기출 정관 136·128·124
+      - 약어 풀이
+        - SCM = Supply Chain Management (공급망관리)
+        - SCP = Supply Chain Planning (공급망 계획)
+        - SCE = Supply Chain Execution (공급망 실행)
+        - CRM = Customer Relationship Management (고객관계관리)
+        - SRM = Supplier Relationship Management (공급업체 관계 관리)
+        - EC = Electronic Commerce (전자상거래)
+        - EDI = Electronic Data Interchange (전자 문서 교환)
+        - EFT = Electronic Funds Transfer (전자 자금 이체)
+        - RFID = Radio Frequency Identification (무선 주파수 식별)
+        - DW = Data Warehouse (데이터 웨어하우스)
+        - DM = Data Mart (데이터 마트)
+        - ERP = Enterprise Resource Planning (전사적 자원관리)
+        - ABC = Activity Based Costing (활동 기준 원가 계산)
+        - ROI = Return on Investment (투자수익률)
+  - 경영전략 시스템
+    - 오피니언 mining  [MG_102 · 중요도 하]
+      - 키워드
+        - 평판분석
+        - 텍스트마이닝
+        - 자연어처리
+        - 비정형분석
+        - 형태소 분석
+      - I. 오피니언 마이닝 개요
+        - 가. 오피니언 마이닝 정의
+          - SNS의 대량의 리뷰로부터 사용자가 원하는 정보를 빠…
+        - 나. 오피니언 마이닝의 부각 배경
+          - 제품이나 서비스 구매후기 분석을 통해 소비자들의 평가…
+          - 기존 검색은 “팩트”를 찾아내는 데 집중하지만 오피니…
+      - II. 오피니언 마이닝 수행 절차 및 단계 설명
+        - 가. 오피니언 마이닝 수행 절차
+        - 나. 오피니언 마이닝 단계 설명
+          - 단 · 1단계
+          - 단 · 2단계
+          - 단 · 3단계
+          - 단 · 4단계
+          - 두음: 단단단단
+      - III. 오피니언 마이닝 활용사례
+        - C · Customer Research
+        - D · Digital PR Communication
+        - M · Marketing Evaluations
+        - B · Brand Monitoring
+        - 두음: CDMB
+      - 기출 정관 129·122
+      - 약어 풀이
+        - SNS = Social Networking Service (소셜 네트워크 서비스)
+        - PR = Precision-Recall (정밀도-재현율 (PR 곡선))
+  - 프로세스 개선
+    - BPR  [MG_110 · 중요도 중]
+      - 키워드
+        - Zero-base
+        - 핵심프로세스 도출
+        - 대상프로세스 선정 및 분석
+        - To-Be 프로세스 설계
+        - 구현계획 수립
+        - 구현 및 팔로우-업
+      - I. 개요
+        - 가. 정의
+          - 업무 프로세스에 대한 사고의 전환과 재설계를 통하여 …
+        - 나. 특징
+          - 근 · 근본적인 발상
+          - 제 · 제로베이스
+          - 극 · 극적인 개선
+          - 프 · 프로세스 품질
+          - 두음: 근제극프
+      - II. 핵심요소 및 수행절차
+        - 가. 핵심요소
+        - 나. 수행절차
+          - 경 · 경영환경 분석 및 핵심프로세스 도출
+          - 대 · 대상프로세스 선정 및 As-Is 분석
+          - T · To-Be 프로세스 설계 및 효과 분석
+          - 구 · 구현계획 수립
+          - 구 · 구현 및 팔로우-업
+          - 두음: 경대T구구
+      - III. 기대효과
+        - S · Starategy
+        - P · Process
+        - I · IT
+        - O · Organization
+        - 두음: SPIO
+      - IV. BPR은 변화에 능동적으로 대처하기 위…
+      - 기출 정관 140·131
+      - 약어 풀이
+        - BPR = Business Process Reengineering (업무 프로세스 재설계)
+        - IT = Information Technology (정보기술)
+  - 비즈니스 연속성
+    - BCM  [MG_112 · 중요도 상]
+      - 키워드
+        - 비즈니스 연속성 경영
+      - I. 기업의 비즈니스 연속성 보장 경영 BC…
+        - 가. 정의
+          - 기업이 위기상황에서도 핵심업무와 기능을 계획된 수준으…
+        - 나. 특징
+          - 복 · 복원능력 (Resilience)
+          - 모 · 모의훈련 (Simulation)
+          - 업 · 업무중단관리
+          - 두음: 복모업
+      - II. 구성도 및 기술요소
+        - 가. 구성도
+        - 나. 구성요소
+          - B · BCM 프로그램 관리
+          - 조 · 조직의 이해
+          - B · BCM 전략의 결정
+          - B · BCM 대응 개발과 구현
+          - 훈 · 훈련, 유지관리 및 검토
+          - 조 · 조직문화로 BCM 내재화
+          - 두음: B조BB훈조
+      - III. 수행 절차 및 진단 방식
+        - 가. 수행 절차
+          - BCM관리를 통해 비즈니스 연속성을 보장하는 재난 대…
+        - 나. 진단 방식
+          - P · Plan
+          - D · Do
+          - C · Check
+          - A · Act
+          - 두음: PDCA
+      - 기출 정관 133
+      - 약어 풀이
+        - BCM = Business Continuity Management (업무연속성관리)
+        - BC = Business Case (사업 타당성 근거)
+        - PDCA = Plan-Do-Check-Act (계획·실행·점검·조치)
+  - IT 융합
+    - 레그테크(RegTech)  [MG_127 · 중요도 중]
+      - I. 규제준수를 위한 Regtech의 개요
+        - 가. Regtech의 정의
+          - 인공지능 등 IT신기술을 통해 규제관련 업무를 자동화…
+        - 나. RegTech의 필요성
+          - 규 · 규제환경 변화
+          - 규 · 규제이행 비용증가
+          - 투 · 투자비용 증가
+          - 규 · 규제위반 벌금 증가
+          - 규 · 규제 데이터 증가
+          - 두음: 규규투규규
+      - II. RegTech의 개념도 및 구성기술
+        - 가. RegTech 의 흐름 및 범위 개념도
+        - 나. 금융회사 및 당국은 규제 이행 감독비용…
+        - 다. RegTech 구성기술
+          - 데 · 데이터 마이닝
+          - 클 · 클라우드컴퓨팅
+          - 클 · 클라우드 및 API
+          - 데 · 데이터보호
+          - 머 · 머신러닝
+          - 로 · 로보틱스
+          - 바 · 바이오인증
+          - 블 · 블록체인
+          - 두음: 데클클데머로바블
+      - III. RegTech 활용분야
+        - 데 · 데이터 관리
+        - 위 · 위험분석 및 예측
+        - 실 · 실시간 거래감시
+        - 고 · 고객신원관리
+        - 내 · 내부통제
+        - 컴 · 컴플라이언스
+        - 두음: 데위실고내컴
+      - IV. RegTech 향후과제
+        - 금 · 금융규제 준수를 위한 RegTech 개발
+        - 금 · 금융당국 등 이해 관계자 협업 필요
+        - 표 · 표준화 개발
+        - 법 · 법규 준수 여부 검토 필요
+        - R · RegTech 동향 조사 분석
+        - 두음: 금금표법R
+      - 기출 정관 120·116
+      - 약어 풀이
+        - RegTech = Regulation + Technology (레그테크)
+        - IT = Information Technology (정보기술)
+        - API = Application Programming Interface (응용 프로그램 인터페이스)
+  - 정부
+    - 공공 SLA  [MG_172 · 중요도 상]
+      - I. 행정·공공기관의 전상망 가용률 향상을 …
+        - 가. 개념
+        - 나. 도입 필요성
+          - 디 · 디지털 행정 서비스의 안정성 확보
+          - 객 · 객관적인 서비스 품질 관리
+          - 서 · 서비스 공급자와의 명확한 책임 소재 규명
+          - 서 · 서비스 공급자의 품질 개선 동기 부여
+          - 두음: 디객서서
+      - II. 정보시스템 등급 분류 기준과 등급별 S…
+        - 가. 정보시스템 등급 분류 기준
+          - 국 · 국민 영향도
+          - 사 · 사용자수
+          - 서 · 서비스 파급도
+          - 대 · 대체가능성
+          - A · A1 (국가 핵심)
+          - A · A2 (대국민 필수)
+          - A · A3 (행정 중요)
+          - A · A4 (국민·행정 일반)
+          - 두음: 국사서대AAAA
+        - 나. 등급별 SLA 적용방식
+          - A · A1 (국가 핵심)
+          - A · A2 (대국민 필수)
+          - A · A3 (행정 중요)
+          - A · A4 (국민·행정 일반)
+          - 두음: AAAA
+      - III. 표준안의 주요 내용과 적용 시 고려사항
+        - 가. 표준안의 주요 내용
+          - 가 · 가용률
+          - 장 · 장애조치 시간
+          - 위 · 위약금
+          - 두음: 가장위
+        - 나. 표준안 적용 시 고려사항
+          - 정 · 정보시스템 정확한 등급 산정 선행
+          - 표 · 표준운영절차서 마련
+          - 재 · 재해 등 불가항력적 예외 조항의 명확화
+          - 장 · 장애조치 최대 허용시간 및 지체시간 검토
+          - 동 · 동일 원인 반복 장애 및 인적 장애 리스크 관리
+          - 협 · 협의를 통한 선택지표의 최적화
+          - 두음: 정표재장동협
+      - IV. 성공적인 공공 SLA 정착을 위한 제언
+        - 공공 SLA 정책은 시범사업으로 실효성을 검증 중이지…
+        - 이로 인한 공공 SLA 적용 사업에 대한 사후 평가 …
+      - 기출 정관 139
+      - 약어 풀이
+        - SLA = Service Level Agreement (서비스 수준 협약)
+```
+
+## 약어 풀이
+
+| 약어 | 원어 | 뜻 |
+|---|---|---|
+| ABC | Activity Based Costing | 활동 기준 원가 계산 |
+| API | Application Programming Interface | 응용 프로그램 인터페이스 |
+| AS-IS | As-Is | 현재 모습 |
+| BC | Business Case | 사업 타당성 근거 |
+| BCM | Business Continuity Management | 업무연속성관리 — BCP를 수립·운영·개선하는 관리 체계 |
+| BPR | Business Process Reengineering | 업무 프로세스 재설계 — 근본적·급진적으로 다시 설계 |
+| BSC | Balanced Scorecard | 균형성과표 — 재무·고객·내부 프로세스·학습과 성장 4관점 |
+| CMMI | Capability Maturity Model Integration | 능력 성숙도 모델 통합 — 프로세스 성숙도 1~5단계 |
+| COBIT | Control Objectives for Information and Related Technologies | 정보 및 관련 기술 통제 목표 — IT 거버넌스 프레임워크 |
+| CRM | Customer Relationship Management | 고객관계관리 |
+| CSR | Corporate Social Responsibility | 기업의 사회적 책임 |
+| DM | Data Mart | 데이터 마트 |
+| DW | Data Warehouse | 데이터 웨어하우스 — 분석용 통합 저장소 |
+| EA | Enterprise Architecture | 전사 아키텍처 — 업무·데이터·응용·기술 구조의 청사진 |
+| EC | Electronic Commerce | 전자상거래 |
+| EDI | Electronic Data Interchange | 전자 문서 교환 |
+| EFT | Electronic Funds Transfer | 전자 자금 이체 |
+| ERP | Enterprise Resource Planning | 전사적 자원관리 |
+| ESG | Environmental, Social, Governance | 환경·사회·지배구조 |
+| ISMP | Information System Master Plan | 정보시스템 마스터플랜 — ISP 다음 단계, 구축 사업의 상세 요건·RFP 수립 |
+| ISP | Information Strategy Planning | 정보화전략계획 — 조직 전략에 맞춘 정보화 중장기 계획 |
+| IT | Information Technology | 정보기술 |
+| ITA | Information Technology Architecture | 정보기술아키텍처 (공공 EA의 법정 명칭) |
+| ITIL | IT Infrastructure Library | IT 인프라 라이브러리 — ITSM 모범사례 프레임워크 |
+| KPI | Key Performance Indicator | 핵심성과지표 |
+| PDCA | Plan-Do-Check-Act | 계획·실행·점검·조치 — 지속 개선 사이클 |
+| PR | Precision-Recall | 정밀도-재현율 (PR 곡선) |
+| RegTech | Regulation + Technology | 레그테크 — 규제 준수를 돕는 기술 |
+| RFI | Request for Information | 정보 요청서 — 발주 전 업체 정보 수집 |
+| RFID | Radio Frequency Identification | 무선 주파수 식별 |
+| RFP | Request for Proposal | 제안요청서 |
+| RFQ | Request for Quotation | 견적 요청서 |
+| ROI | Return on Investment | 투자수익률 — 이익 ÷ 투자비 |
+| SCE | Supply Chain Execution | 공급망 실행 |
+| SCM | Supply Chain Management | 공급망관리 |
+| SCP | Supply Chain Planning | 공급망 계획 |
+| SDS | Software Defined Storage | 소프트웨어 정의 스토리지 |
+| SIP | Service Improvement Plan | 서비스 개선 계획 |
+| SLA | Service Level Agreement | 서비스 수준 협약 — 제공자와 고객이 합의한 서비스 품질 수준 |
+| SLM | Service Level Management | 서비스 수준 관리 — SLA를 측정·평가·개선하는 활동 |
+| SLO | Service Level Objective | 서비스 수준 목표 — SLA 안의 목표 수치 (예: 가용률 99.9%) |
+| SLR | Service Level Requirements | 서비스 수준 요구사항 (ITIL) · 문맥에 따라 Service Level Report(서비스 수준 보고서) |
+| SNS | Social Networking Service | 소셜 네트워크 서비스 |
+| SoW | Statement of Work | 과업내용서 — 업무 범위·책임 범위·서비스 프로세스 |
+| SPICE | Software Process Improvement and Capability dEtermination | SW 프로세스 개선·능력 결정 (ISO/IEC 15504 → 33000) |
+| SRM | Supplier Relationship Management | 공급업체 관계 관리 |
+| SW | Software | 소프트웨어 |
+| TO-BE | To-Be | 목표 모습 |

@@ -1,0 +1,33 @@
+filters:
+  and:
+    - file.inFolder("2_답안")
+    - not:
+        - file.inFolder("2_답안/기준")
+    - file.ext == "md"
+views:
+  - type: table
+    name: 전체
+    order:
+      - file.name
+      - 출처
+      - 번호
+      - 엑셀중요도
+      - 유형
+      - 레이아웃
+      - 상태
+      - 분량
+  - type: table
+    name: 작성 대기
+    filters:
+      and:
+        - 상태 == "미작성"
+    order:
+      - file.name
+      - 유형
+      - 레이아웃
+  - type: table
+    name: 유형별
+    order:
+      - 유형
+      - file.name
+      - 상태
