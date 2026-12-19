@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기술사 허브</title>
+<meta name="description" content="정보관리기술사 준비 허브 — 기출 키워드 검색, 큰 마인드맵, 토픽 관계, 단어, 답안">
+<link rel="stylesheet" href="hub/app.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/home">기술사 허브 <span id="dday" class="dday"></span></a>
+  <nav id="nav">
+    <a href="#/home" data-v="home">찾기</a>
+    <a href="#/gichul" data-v="gichul">기출</a>
+    <a href="#/map" data-v="map">마인드맵</a>
+    <a href="#/rel" data-v="rel">관계</a>
+    <a href="#/words" data-v="words">단어</a>
+    <a href="#/answers" data-v="answers">답안</a>
+    <a href="#/notes" data-v="notes">노트</a>
+  </nav>
+</header>
+<main id="main"></main>
+<aside id="drawer" class="drawer" hidden>
+  <button class="x" id="drawerX" aria-label="닫기">✕</button>
+  <div id="drawerBody"></div>
+</aside>
+<script src="hub/data/paths.js"></script>
+<script src="hub/data/gichul.js"></script>
+<script src="hub/data/topics.js"></script>
+<script src="hub/data/words.js"></script>
+<script src="hub/data/notes.js"></script>
+<script src="hub/data/stories.js"></script>
+<script src="hub/data/maps.js"></script>
+<script src="hub/app.js"></script>
+</body>
+</html>

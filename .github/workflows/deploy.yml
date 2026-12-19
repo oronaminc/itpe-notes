@@ -23,10 +23,21 @@ jobs:
           fetch-depth: 0
       - name: 머리말 문법 보정 (빌드용 사본만)
         run: python3 .quartz/fix_frontmatter.py .
-      - uses: quartz-community/action@v1
+      - name: 허브 데이터 만들기 (마인드맵·관계·단어·답안)
+        run: python3 .quartz/build_site.py data . "$RUNNER_TEMP/hub"
+      - name: 노트 손질 (죽은 링크·마인드맵 블록, 빌드용 사본만)
+        run: python3 .quartz/build_site.py pre .
+      - id: quartz
+        uses: quartz-community/action@v1
         with:
           directory: .
           config: .quartz/quartz.config.yaml
+          upload-pages-artifact: "false"
+      - name: 허브를 첫 화면으로 얹기
+        run: python3 .quartz/build_site.py post . "${{ steps.quartz.outputs.output }}" "$RUNNER_TEMP/hub"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ steps.quartz.outputs.output }}
 
   deploy:
     needs: build

@@ -5,6 +5,8 @@ configuration:
   locale: ko-KR
   baseUrl: oronaminc.github.io/itpe-notes
   analytics: null
+  # 첫 화면이 허브(.quartz/site)라서 화면 전환은 일반 방식으로
+  enableSPA: false
   ignorePatterns:
     - .obsidian
     - .quartz
