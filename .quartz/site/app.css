@@ -176,4 +176,4 @@ table.t td.k{font-weight:700;white-space:nowrap}
 .mn.tp.k3{opacity:.55}
 details.rule{padding:10px 14px;margin:10px 0}
 details.rule summary{cursor:pointer;font-size:13px;color:var(--sub)}
-.row[data-t]{cursor:pointer}
+.row[data-t],.row[data-u]{cursor:pointer}

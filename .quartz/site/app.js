@@ -10,6 +10,7 @@
   const S = window.HUB_STORIES || {};
   const M = window.HUB_MAPS || { order: [], trees: {} };
   const GG = window.HUB_GGRADE || '';
+  const DK = window.HUB_DK || [];
   const GR = ['최상', '상', '중', '하'];
   const gb = k => (k == null || k < 0 ? '' : `<span class="gr g${k}">${GR[k]}</span>`);
   const EXAM = new Date('2027-01-30T00:00:00+09:00');
@@ -30,9 +31,9 @@
   /** 찾을 대상에 색인 글자 3종을 붙인다: _h 소문자·공백 제거 / _raw 원문 / _l 소문자 원문 */
   function ix(o, text) { o._raw = ' ' + text; o._l = o._raw.toLowerCase(); o._h = norm(text); return o; }
   /** 검색어 한 개 → 맞추는 방법. 대문자 약어(RAG)는 대소문자 구분 + 단어 앞머리, 짧은 영어는 단어 앞머리, 나머지는 공백 무시 포함 */
-  function mkTok(t) {
+  function mkTok(t, strict) {
     const ascii = /^[\x21-\x7E]+$/.test(t);
-    if (ascii && /[A-Z]/.test(t) && t.length <= 6) return { re: new RegExp('(?:^|[^A-Z])' + reEsc(t)), raw: true, h: norm(t) };
+    if (ascii && /[A-Z]/.test(t) && t.length <= 6) return { re: new RegExp('(?:^|[^A-Z])' + reEsc(t) + (strict ? '(?![A-Z])' : '')), raw: true, h: norm(t) };
     if (/^[a-z0-9]{1,3}$/.test(t)) return { re: new RegExp('(?:^|[^a-z0-9])' + reEsc(t)), raw: false, h: norm(t) };
     return { h: norm(t) };
   }
@@ -66,6 +67,12 @@
   W.dueum.forEach(x => ix(x, x.t + ' ' + x.a + ' ' + x.m));
   W.terms.forEach(x => ix(x, x.a + ' ' + x.ko + ' ' + x.m + ' ' + x.p + ' ' + x.s));
   const TID = Object.fromEntries(T.map(x => [x.id, x]));
+  // 토픽 한 목록 U = 단권화 690토픽 + 단권화에 이어지지 않은 1순위 토픽
+  const linked1 = new Set();
+  DK.forEach(r => (r.t1 || []).forEach(i => linked1.add(i)));
+  const U = DK.map(r => ({ n: r.m, d: r.d, up: r.tp, gk: Math.max(0, GR.indexOf(r.gr)), sc: r.sc, why: r.why, tid: (r.t1 || []).find(i => TID[i]) || null, dk: r }))
+    .concat(T.filter(t => !linked1.has(t.id)).map(t => ({ n: t.n, d: t.d, up: t.g, gk: t.gk, sc: t.sc, why: t.why, tid: t.id, dk: null })));
+  U.forEach((u, i) => { u._i = i; const ts = u.dk ? (u.dk.t1 || []).map(x => TID[x]).filter(Boolean) : [TID[u.tid]]; ix(u, u.n + ' ' + u.up + ' ' + u.d + ' ' + ts.map(t => t.n + ' ' + t.id + ' ' + (t.kw || []).join(' ')).join(' ')); });
   const ANS_BY_KEY = {};
   A.forEach(a => { if (a.key) ANS_BY_KEY[a.key] = a; });
   const INBOUND = {};
@@ -77,11 +84,14 @@
     if (termCache[name]) return termCache[name];
     const raw = [];
     const base = name.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
-    if (norm(base).length >= 2) raw.push(base);
+    // 'BCM / BCP', 'DoS, DDos' 는 각각. 'ISO/IEC' 처럼 붙은 / 는 나누지 않음 (등급 계산 .quartz/grade.py 와 같은 규칙)
+    const parts = base.split(/\s*,\s*|\s+\/\s+/).map(x => x.trim());
+    if (parts.length > 1) parts.forEach(x => { if (norm(x).length >= 3) raw.push(x); });
+    else if (norm(base).length >= 2) raw.push(base);
     (name.match(/\(([^)]*)\)/g) || []).forEach(p => {
       p.slice(1, -1).split(/[,/]/).forEach(s => { if (norm(s).length >= 3) raw.push(s.trim()); });
     });
-    return (termCache[name] = [...new Set(raw)].map(t => (/\s/.test(t) ? { h: norm(t) } : mkTok(t))));
+    return (termCache[name] = [...new Set(raw)].map(t => (/\s/.test(t) ? { h: norm(t) } : mkTok(t, true))));
   }
   const gichulFor = name => { const ts = topicTerms(name); return ts.length ? G.filter(x => ts.some(t => hit(x, t))) : []; };
   const answersFor = name => { const ts = topicTerms(name); return ts.length ? A.filter(x => ts.some(t => hit(x, t))) : []; };
@@ -121,10 +131,22 @@
       ${same.length ? `<h3>같은 토픽 다른 회차 (${same.length})</h3><ul class="list card">${same.slice(0, 20).map(y => gRow(y, '', true)).join('')}</ul>` : ''}
       ${tops.length ? `<h3>마인드맵 토픽</h3>${tops.map(t => `<a class="kw" href="#/rel/${t.id}">${esc(t.n)}</a>`).join('')}` : ''}`);
   }
-  function showTopic(t) {
+  function showDk(u) {
+    const gx = new Set(u.dk.gx || []);
+    const keys = new Set((u.dk.g || []).filter(k => !gx.has(k))), g = G.filter(x => x.j === '정관' && keys.has(x._k)), an = answersFor(u.n), nu = noteUrl(u.dk.f);
+    const key = u.n.replace(/\([^)]*\)/g, '').trim();
+    openDrawer(`<div class="sub">${esc(u.d)} › ${esc(u.up)} · 단권화</div><div class="big">${gb(u.gk)} ${esc(u.n)}</div>
+      <div class="sub">등급 근거: ${esc(u.why)} (${u.sc}점)</div>
+      <div class="acts"><a class="btn on" href="#/home/${enc(key)}">전체에서 찾기</a><a class="btn" href="#/gichul/${enc(key)}">기출에서 찾기</a>${nu ? `<a class="btn" href="${nu}">내 정리 노트</a>` : ''}</div>
+      <h3>정관 기출 (${g.length})</h3>${g.length ? `<ul class="list card">${g.map(y => gRow(y, '', true)).join('')}</ul>` : '<div class="sub">확인된 정관 기출이 없습니다.</div>'}
+      ${gx.size ? `<div class="sub" style="margin-top:6px">⚠ 단권화 자료에 잘못 붙어 있던 기출 ${gx.size}건(${[...gx].join(', ')})은 뺐습니다 — 문제에 이 표준 번호가 없습니다.</div>` : ''}
+      ${an.length ? `<h3>내 답안 (${an.length})</h3>${an.slice(0, 6).map(a => `<a class="note" href="${noteUrl(a.f) || '#'}">${esc(a.t)}<small>${esc(a.kind)} ${a.g ? a.g + '교시' : ''}</small></a>`).join('')}` : ''}
+      <p class="sub" style="margin-top:14px">이 토픽은 1순위 마인드맵에는 없습니다 (그림·관계 없음).</p>`);
+  }
+  function showTopic(t, u) {
     const g = gichulFor(t.n), an = answersFor(t.n), im = assetUrl(t.img), nu = noteUrl(t.note);
     openDrawer(`<div class="sub">${esc(t.d)} › ${esc(t.g)} · ${t.id}</div><div class="big">${gb(t.gk)} ${esc(t.n)}</div>
-      <div class="sub">등급 근거: ${esc(t.why || '')} (${t.sc}점)</div>
+      <div class="sub">등급 근거: ${esc(t.why || '')} (${t.sc}점)${u && u.dk && u.n !== t.n ? ` · 단권화 "${esc(u.n)}" ${gb(u.gk)}` : ''}</div>
       <div class="acts"><a class="btn on" href="#/rel/${t.id}">관계 보기</a><a class="btn" href="#/map/${enc(t.d)}/${t.id}">큰 지도에서 보기</a>
         ${nu ? `<a class="btn" href="${nu}">노트</a>` : ''}</div>
       ${t.kw && t.kw.length ? `<h3>키워드</h3>${t.kw.map(k => `<span class="kw" data-q="${esc(k)}">${esc(k)}</span>`).join('')}` : ''}
@@ -139,6 +161,8 @@
     if (k) { closeDrawer(); go('#/home/' + enc(k.dataset.q)); return; }
     const t = e.target.closest('[data-t]');
     if (t && TID[t.dataset.t]) { showTopic(TID[t.dataset.t]); return; }
+    const u = e.target.closest('[data-u]');
+    if (u && U[+u.dataset.u]) { const x = U[+u.dataset.u]; if (x.tid) showTopic(TID[x.tid], x); else showDk(x); return; }
     if (e.target.closest('[data-nolink]')) e.preventDefault();
   });
 
@@ -172,7 +196,7 @@
       history.replaceState(null, '', q ? '#/home/' + enc(q) : '#/home');
       if (!q) { res.innerHTML = homeMenu(); return; }
       const gs = parseQuery(q);
-      const g = G.filter(x => match(x, gs)), a = A.filter(x => match(x, gs)), t = T.filter(x => match(x, gs));
+      const g = G.filter(x => match(x, gs)), a = A.filter(x => match(x, gs)), t = U.filter(x => match(x, gs));
       const ab = W.abbr.filter(x => match(x, gs)), du = W.dueum.filter(x => match(x, gs)), te = W.terms.filter(x => match(x, gs));
       const st = [];
       Object.entries(S).forEach(([d, s]) => s.steps.forEach(p => { if (match(p._ix || (p._ix = ix({}, p.s + ' ' + p.q + ' ' + p.k.join(' '))), gs)) st.push({ d, p }); }));
@@ -180,7 +204,7 @@
       res.innerHTML =
         sec('기출', g.length, `<ul class="list card">${g.slice(0, 12).map(x => gRow(x, q, true)).join('')}</ul>`, g.length > 12 ? ` <a href="#/gichul/${enc(q)}" style="font-size:13px">전체 보기 →</a>` : '') +
         sec('내 답안', a.length, `<div class="grid">${a.slice(0, 8).map(ansCard).join('')}</div>`) +
-        sec('마인드맵 토픽', t.length, `<div class="card kv">${t.slice().sort((a, b) => a.gk - b.gk).slice(0, 40).map(x => `<span class="kw" data-t="${x.id}">${gb(x.gk)} ${hl(x.n, q)} <small class="sub">${esc(x.d)}</small></span>`).join('')}</div>`) +
+        sec('토픽', t.length, `<div class="card kv">${t.slice().sort((a, b) => a.gk - b.gk || b.sc - a.sc).slice(0, 40).map(x => `<span class="kw" data-u="${x._i}">${gb(x.gk)} ${hl(x.n, q)} <small class="sub">${esc(x.d)}</small></span>`).join('')}</div>`) +
         sec('단어', ab.length + du.length + te.length, `<div class="card"><table class="t"><tbody>` +
           ab.slice(0, 10).map(x => `<tr><td class="k">${hl(x.a, q)}</td><td>${hl(x.f, q)}</td><td>${hl(x.m, q)}</td></tr>`).join('') +
           du.slice(0, 8).map(x => `<tr><td class="k">${hl(x.t, q)}</td><td><b>${hl(x.a, q)}</b> <span class="sub">두음</span></td><td>${hl(x.m, q)}</td></tr>`).join('') +
@@ -204,7 +228,7 @@
     const last = Math.max(...G.map(x => x.r));
     const rounds = [...new Set(G.map(x => x.r))].sort((a, b) => b - a).slice(0, 6);
     return `<div class="menu">
-      <a class="card top" href="#/top"><i>${T.filter(t => t.gk === 0).length}토픽</i><b>★ 최상 — 무조건 나올 것</b><span>최상·상·중·하 등급별로 토픽 · 꼭 나올 것 · 기출을 한 화면에</span></a>
+      <a class="card top" href="#/top"><i>${U.filter(t => t.gk === 0).length}토픽</i><b>★ 최상 — 무조건 나올 것</b><span>최상·상·중·하 등급별로 토픽 · 꼭 나올 것 · 기출을 한 화면에</span></a>
       <a class="card" href="#/gichul"><i>${G.length}문제</i><b>기출</b><span>116~${last}회 정관·컴시응. 키워드·회차·분야로 바로 찾기</span></a>
       <a class="card" href="#/map"><i>${T.length}토픽</i><b>큰 마인드맵</b><span>11개 분야 → 상위 토픽 → 토픽 → 목차·키워드·두음. 펼치고 확대</span></a>
       <a class="card" href="#/rel"><i>관계</i><b>토픽 관계</b><span>같은 묶음 · 안에 나온 개념 · 나를 언급한 토픽 + 관련 기출</span></a>
@@ -540,18 +564,19 @@
   // ---------- 등급별 보기
   function viewTop(arg) {
     const k = Math.max(0, GR.indexOf(arg ? decodeURIComponent(arg) : '최상'));
-    const ts = T.filter(t => t.gk === k), gs = G.filter(x => x.gk === k && x.j === '정관');
+    const ts = U.filter(t => t.gk === k), gs = G.filter(x => x.gk === k && x.j === '정관');
     const must = k === 0 ? DOMS.map(d => [d, (S[d] && S[d].must) || []]).filter(x => x[1].length) : [];
     main.innerHTML = `<h1>등급별 보기</h1>
-      <div class="chips">${GR.map((g, i) => `<a class="chip${i === k ? ' on' : ''}" href="#/top/${enc(g)}">${i === 0 ? '★ ' : ''}${g} <small>토픽 ${T.filter(t => t.gk === i).length} · 기출 ${G.filter(x => x.gk === i && x.j === '정관').length}</small></a>`).join('')}</div>
+      <div class="chips">${GR.map((g, i) => `<a class="chip${i === k ? ' on' : ''}" href="#/top/${enc(g)}">${i === 0 ? '★ ' : ''}${g} <small>토픽 ${U.filter(t => t.gk === i).length} · 기출 ${G.filter(x => x.gk === i && x.j === '정관').length}</small></a>`).join('')}</div>
       <details class="card rule"><summary>등급은 이렇게 정했습니다 (누르면 펼침)</summary>
         <table class="t"><tbody>
-        <tr><td class="k">토픽 점수</td><td>서브노트 중요도(상 3 · 중 1) + 기출 회차 수(4회↑ 3 · 2~3회 2 · 1회 1) + 최근 출제(135회↑ 2 · 130~134회 1) + 분야 흐름 "꼭 나올 것"(3)</td></tr>
+        <tr><td class="k">대상</td><td>단권화 ${DK.length}토픽 + 단권화에 이어지지 않은 1순위 토픽 ${U.length - DK.length}개 = ${U.length}토픽. 1순위와 이어진 토픽은 둘 중 높은 점수</td></tr>
+        <tr><td class="k">토픽 점수</td><td>중요도(ITPE 엑셀 상·출제예상 3 · 중 1 / 1순위는 서브노트 상 3 · 중 1) + 정관 기출 회차 수(4회↑ 3 · 2~3회 2 · 1회 1) + 최근 출제(135회↑ 2 · 130~134회 1) + 분야 흐름 "꼭 나올 것"(3)</td></tr>
         <tr><td class="k">토픽 등급</td><td>최상 9점↑ · 상 6~8 · 중 3~5 · 하 0~2 — 최상은 "꼭 나올 것"에 올라 있어야만 나옵니다</td></tr>
         <tr><td class="k">기출 점수</td><td>같은 토픽 반복(3회↑ 3 · 2회 2) + 최근(135회↑ 2 · 130~134회 1) + 걸린 토픽 등급(최상 3 · 상 2 · 중 1)</td></tr>
         <tr><td class="k">기출 등급</td><td>최상 6점↑ · 상 4~5 · 중 2~3 · 하 0~1</td></tr></tbody></table></details>
-      <h2>${gb(k)} 토픽 <small>${ts.length}개 · 누르면 그림·기출·답안</small> <a href="#/map" style="font-size:13px">지도에서 보기 →</a></h2>
-      ${DOMS.map(d => { const r = ts.filter(t => t.d === d).sort((a, b) => b.sc - a.sc); return r.length ? `<div class="grp"><h3 style="color:${domColor(d)}">${esc(d)} <small class="sub">${r.length}</small></h3><div class="card"><ul class="list">${r.map(t => `<li class="row" data-t="${t.id}">${gb(t.gk)}<span class="q"><b>${esc(t.n)}</b><br><span class="sub">${esc(t.why || '')}</span></span><span class="tag g">${t.sc}점</span></li>`).join('')}</ul></div></div>` : ''; }).join('') || '<div class="empty card">없음</div>'}
+      <h2>${gb(k)} 토픽 <small>${ts.length}개 · 누르면 기출·답안 (1순위 지도 표시는 그림·관계까지)</small> <a href="#/map" style="font-size:13px">지도에서 보기 →</a></h2>
+      ${DOMS.map(d => { const r = ts.filter(t => t.d === d).sort((a, b) => b.sc - a.sc); return r.length ? `<div class="grp"><h3 style="color:${domColor(d)}">${esc(d)} <small class="sub">${r.length}</small></h3><div class="card"><ul class="list">${r.map(t => `<li class="row" data-u="${t._i}">${gb(t.gk)}<span class="q"><b>${esc(t.n)}</b><br><span class="sub">${esc(t.why || '')}</span></span>${t.tid ? '<span class="tag ok">1순위 지도</span>' : ''}<span class="tag g">${t.sc}점</span></li>`).join('')}</ul></div></div>` : ''; }).join('') || '<div class="empty card">없음</div>'}
       ${must.length ? `<h2>꼭 나올 것 <small>분야 흐름 지도에서 · ${must.reduce((a, x) => a + x[1].length, 0)}개</small></h2>` + must.map(([d, ms]) => `<div class="grp"><h3 style="color:${domColor(d)}">${esc(d)} <small class="sub">${ms.length}</small> <a href="#/flow/${enc(d)}" style="font-size:12px;font-weight:400">흐름 보기 →</a></h3><div class="card"><table class="t"><tbody>${ms.map(m => `<tr><td class="k" style="white-space:normal;min-width:170px"><span data-q="${esc(m.t.replace(/\(.*?\)|vs\.?|↔|·/g, ' ').trim().split(/\s+/).slice(0, 2).join(' '))}" style="cursor:pointer">${esc(m.t)}</span></td><td>${esc(m.w)}</td></tr>`).join('')}</tbody></table></div></div>`).join('') : ''}
       <h2>${gb(k)} 기출 <small>정관 ${gs.length}문제</small></h2>
       <div class="card"><ul class="list">${gs.slice(0, 300).map(x => gRow(x, '')).join('')}</ul>${gs.length > 300 ? `<a class="more" href="#/gichul" style="display:block;text-align:center">기출 화면에서 등급으로 더 보기 →</a>` : ''}</div>`;

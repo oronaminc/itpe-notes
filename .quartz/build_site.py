@@ -350,8 +350,11 @@ def cmd_data(root, out):
     for t in trees.values():
         _w(t)
     grade.grade_topics(topics, weight, gichul, stories)
-    ggrade = grade.grade_gichul(gichul, topics)
+    dtxt = read(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'site', 'data', 'dk.js'))
+    dk = grade.grade_dk(json.loads(dtxt[dtxt.index('=') + 1:].rstrip().rstrip(';')), topics, stories, gichul)
+    ggrade = grade.grade_gichul(gichul, topics, dk)
     w = lambda n, s: open(os.path.join(out, 'data', n), 'w', encoding='utf-8').write(s)
+    w('dk.js', js('HUB_DK', [{k: v for k, v in r.items() if k not in ('id', 'c')} for r in dk]))
     w('grades.js', js('HUB_GGRADE', ''.join(str(grade.GRADES.index(x)) for x in ggrade)))
     w('maps.js', js('HUB_MAPS', {'order': [d for d in DOMAINS if d in trees], 'trees': trees}))
     w('topics.js', js('HUB_TOPICS', topics))
@@ -365,22 +368,28 @@ def cmd_data(root, out):
           f'약어 {len(words["abbr"])} · 두음 {len(words["dueum"])} · 용어 {len(words["terms"])} · '
           f'답안 {len(answers)} · 노트 {len(notes)}')
     cnt = lambda xs: ' '.join(f'{g} {xs.count(g)}' for g in grade.GRADES)
-    print('등급: 토픽 ' + cnt([t['gr'] for t in topics]) + ' / 기출 ' + cnt(ggrade))
-    return topics, stories, gichul, ggrade
+    print('등급: 1순위 토픽 ' + cnt([t['gr'] for t in topics]) + ' / 단권화 ' + cnt([r['gr'] for r in dk]) + ' / 기출 ' + cnt(ggrade))
+    return topics, stories, gichul, ggrade, dk
 
 
 def cmd_gradenote(root):
     """옵시디언에서 보는 등급표 노트 (자동 생성 — 직접 고치지 않음)."""
     import tempfile
-    topics, stories, gichul, ggrade = cmd_data(root, tempfile.mkdtemp())
+    topics, stories, gichul, ggrade, dk = cmd_data(root, tempfile.mkdtemp())
+    linked = {i for r in dk for i in r['t1']}
+    # 한 목록으로: 단권화 690토픽 + 단권화에 이어지지 않은 1순위 토픽
+    allt = [{'n': r['m'], 'd': r['d'], 'sc': r['sc'], 'gr': r['gr'], 'why': r['why'], 'src': '단권화'} for r in dk] + \
+           [{'n': t['n'], 'd': t['d'], 'sc': t['sc'], 'gr': t['gr'], 'why': t['why'], 'src': '1순위'} for t in topics if t['id'] not in linked]
     L = ['---', 'tags: [우선순위, 등급]', 'description: "토픽·기출 등급표(최상·상·중·하) — 자동 생성, 직접 고치지 않음"', '---',
          '# 우선순위 — 등급표 (최상·상·중·하)', '',
          f'> 자동 생성: `python3 .quartz/build_site.py gradenote .` · 사이트에서 보기: {SITE_URL}#/top',
          '> **토픽 점수** = 서브노트 중요도(상 3·중 1) + 기출 회차 수(4회↑ 3 · 2~3회 2 · 1회 1) + 최근 출제(135회↑ 2 · 130~134회 1) + 분야 흐름 "꼭 나올 것"(3)',
          '> **등급** = 최상 9점↑ · 상 6~8 · 중 3~5 · 하 0~2 (최상은 "꼭 나올 것"에 올라 있어야만 나옴)',
+         f'> **대상** = 단권화 {len(dk)}토픽(중요도 = ITPE 엑셀 상·출제예상 3 / 중 1, 기출 = 단권화에 적힌 정관 회차) + 단권화에 이어지지 않은 1순위 토픽 {len(allt) - len(dk)}개. 1순위와 이어진 토픽은 둘 중 높은 점수',
+         '> 등급 수: ' + ' · '.join(f"{g} {sum(1 for t in allt if t['gr'] == g)}" for g in ('최상', '상', '중', '하')),
          '> **기출 점수** = 같은 토픽 반복(3회↑ 3 · 2회 2) + 최근(135회↑ 2 · 130~134회 1) + 걸린 토픽 등급(최상 3·상 2·중 1) → 최상 6↑ · 상 4~5 · 중 2~3 · 하', '']
     for g in ('최상', '상'):
-        rows = [t for t in topics if t['gr'] == g]
+        rows = [t for t in allt if t['gr'] == g]
         L += [f'## {g} 토픽 ({len(rows)})', '', '| 분야 | 토픽 | 점수 | 근거 |', '|---|---|---|---|']
         for d in DOMAINS:
             for t in sorted([t for t in rows if t['d'] == d], key=lambda t: -t['sc']):
