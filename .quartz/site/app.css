@@ -161,3 +161,19 @@ table.t td.k{font-weight:700;white-space:nowrap}
   .list .row .tag.g{margin-left:auto}
   main{padding-left:12px;padding-right:12px}
 }
+
+/* 등급 */
+.gr{display:inline-block;flex:none;font-size:11px;font-weight:700;line-height:18px;padding:0 6px;border-radius:9px;white-space:nowrap;vertical-align:middle}
+.gr.g0{background:#c62828;color:#fff}
+.gr.g1{background:#ef6c00;color:#fff}
+.gr.g2{background:#e3e7ee;color:#4a5568}
+.gr.g3{background:transparent;color:#98a2b3;border:1px solid #d5dae3}
+@media (prefers-color-scheme: dark){.gr.g2{background:#2a3140;color:#b6c0d2}.gr.g3{border-color:#3a4252;color:#7c8799}}
+.menu .card.top{border-color:#c62828;box-shadow:0 0 0 1px #c62828 inset}
+.menu .card.top b{color:#c62828}
+.mn.tp.k0{border-color:#c62828;box-shadow:0 0 0 1.5px #c62828;font-weight:700}
+.mn.tp.k1{border-color:#ef6c00;box-shadow:0 0 0 1px #ef6c00}
+.mn.tp.k3{opacity:.55}
+details.rule{padding:10px 14px;margin:10px 0}
+details.rule summary{cursor:pointer;font-size:13px;color:var(--sub)}
+.row[data-t]{cursor:pointer}

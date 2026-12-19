@@ -336,7 +336,23 @@ def cmd_data(root, out):
     stories = build_stories(root)
     words = build_words(root)
     answers, notes = build_notes(root, files)
+    # 등급(최상·상·중·하): 규칙은 .quartz/grade.py 한 곳
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import grade
+    gtxt = read(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'site', 'data', 'gichul.js'))
+    gichul = json.loads(gtxt[gtxt.index('=') + 1:].rstrip().rstrip(';'))
+    weight = {}
+    def _w(n):
+        if n.get('id'):
+            weight[n['id']] = n.get('w', '중')
+        for c in n.get('c', []):
+            _w(c)
+    for t in trees.values():
+        _w(t)
+    grade.grade_topics(topics, weight, gichul, stories)
+    ggrade = grade.grade_gichul(gichul, topics)
     w = lambda n, s: open(os.path.join(out, 'data', n), 'w', encoding='utf-8').write(s)
+    w('grades.js', js('HUB_GGRADE', ''.join(str(grade.GRADES.index(x)) for x in ggrade)))
     w('maps.js', js('HUB_MAPS', {'order': [d for d in DOMAINS if d in trees], 'trees': trees}))
     w('topics.js', js('HUB_TOPICS', topics))
     w('stories.js', js('HUB_STORIES', stories))
@@ -348,6 +364,40 @@ def cmd_data(root, out):
     print(f'허브 데이터: 지도 {len(trees)}분야 · 토픽 {len(topics)} · 스토리 {len(stories)} · '
           f'약어 {len(words["abbr"])} · 두음 {len(words["dueum"])} · 용어 {len(words["terms"])} · '
           f'답안 {len(answers)} · 노트 {len(notes)}')
+    cnt = lambda xs: ' '.join(f'{g} {xs.count(g)}' for g in grade.GRADES)
+    print('등급: 토픽 ' + cnt([t['gr'] for t in topics]) + ' / 기출 ' + cnt(ggrade))
+    return topics, stories, gichul, ggrade
+
+
+def cmd_gradenote(root):
+    """옵시디언에서 보는 등급표 노트 (자동 생성 — 직접 고치지 않음)."""
+    import tempfile
+    topics, stories, gichul, ggrade = cmd_data(root, tempfile.mkdtemp())
+    L = ['---', 'tags: [우선순위, 등급]', 'description: "토픽·기출 등급표(최상·상·중·하) — 자동 생성, 직접 고치지 않음"', '---',
+         '# 우선순위 — 등급표 (최상·상·중·하)', '',
+         f'> 자동 생성: `python3 .quartz/build_site.py gradenote .` · 사이트에서 보기: {SITE_URL}#/top',
+         '> **토픽 점수** = 서브노트 중요도(상 3·중 1) + 기출 회차 수(4회↑ 3 · 2~3회 2 · 1회 1) + 최근 출제(135회↑ 2 · 130~134회 1) + 분야 흐름 "꼭 나올 것"(3)',
+         '> **등급** = 최상 9점↑ · 상 6~8 · 중 3~5 · 하 0~2 (최상은 "꼭 나올 것"에 올라 있어야만 나옴)',
+         '> **기출 점수** = 같은 토픽 반복(3회↑ 3 · 2회 2) + 최근(135회↑ 2 · 130~134회 1) + 걸린 토픽 등급(최상 3·상 2·중 1) → 최상 6↑ · 상 4~5 · 중 2~3 · 하', '']
+    for g in ('최상', '상'):
+        rows = [t for t in topics if t['gr'] == g]
+        L += [f'## {g} 토픽 ({len(rows)})', '', '| 분야 | 토픽 | 점수 | 근거 |', '|---|---|---|---|']
+        for d in DOMAINS:
+            for t in sorted([t for t in rows if t['d'] == d], key=lambda t: -t['sc']):
+                name = t['n'].replace('|', '/')
+                L.append(f"| [[마인드맵_1순위_{d}\\|{d}]] | {name} | {t['sc']} | {t['why']} |")
+        L.append('')
+    L += ['## 꼭 나올 것 (분야 흐름 지도에서)', '', '| 분야 | 주제 | 근거 |', '|---|---|---|']
+    for d in DOMAINS:
+        for m in stories.get(d, {}).get('must', []):
+            L.append(f"| {d} | {m['t'].replace('|', '/')} | {m['w'].replace('|', '/')} |")
+    rows = [(g, x) for g, x in zip(gichul, ggrade) if x == '최상' and g['j'] == '정관']
+    L += ['', f'## 최상 기출 — 정관 ({len(rows)})', '', '| 회-교시-번호 | 분야 | 문제 |', '|---|---|---|']
+    for g, _ in rows:
+        L.append(f"| {g['r']}-{g['g']}-{g['n']} | {g['d']} | {g['q'][:90].replace('|', '/')} |")
+    dst = os.path.join(root, '3_기출', '분석', '우선순위_등급.md')
+    open(dst, 'w', encoding='utf-8').write('\n'.join(L) + '\n')
+    print('등급표 노트:', dst)
 
 
 # ---------------------------------------------------------------- Quartz 용 노트 손질
@@ -462,7 +512,9 @@ def cmd_post(root, qout, hub):
 
 if __name__ == '__main__':
     cmd = sys.argv[1]
-    if cmd == 'data':
+    if cmd == 'gradenote':
+        cmd_gradenote(sys.argv[2])
+    elif cmd == 'data':
         cmd_data(sys.argv[2], sys.argv[3])
     elif cmd == 'pre':
         cmd_pre(sys.argv[2])

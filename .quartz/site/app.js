@@ -9,6 +9,9 @@
   const N = window.HUB_NOTES || [];
   const S = window.HUB_STORIES || {};
   const M = window.HUB_MAPS || { order: [], trees: {} };
+  const GG = window.HUB_GGRADE || '';
+  const GR = ['최상', '상', '중', '하'];
+  const gb = k => (k == null || k < 0 ? '' : `<span class="gr g${k}">${GR[k]}</span>`);
   const EXAM = new Date('2027-01-30T00:00:00+09:00');
   const DOMS = M.order.length ? M.order : [...new Set(G.map(x => x.d))];
   const $ = (s, r) => (r || document).querySelector(s);
@@ -54,7 +57,8 @@
   const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
   // ---------- 색인
-  G.forEach((x, i) => { x._i = i; ix(x, x.q + ' ' + (x.tp !== x.q ? x.tp : '') + ' ' + x.d + ' ' + x.r + '회'); x._k = `${x.r}-${x.g}-${x.n}`; });
+  G.forEach((x, i) => { x._i = i; x.gk = GG ? +GG[i] : 3; ix(x, x.q + ' ' + (x.tp !== x.q ? x.tp : '') + ' ' + x.d + ' ' + x.r + '회'); x._k = `${x.r}-${x.g}-${x.n}`; });
+  T.forEach(x => { x.gk = GR.indexOf(x.gr); if (x.gk < 0) x.gk = 2; });
   T.forEach(x => ix(x, x.n + ' ' + x.id + ' ' + x.g + ' ' + x.d + ' ' + (x.kw || []).join(' ')));
   A.forEach(x => ix(x, x.t + ' ' + x.name + ' ' + (x.tags || []).join(' ') + ' ' + x.desc));
   N.forEach(x => ix(x, x.title + ' ' + x.name + ' ' + (x.tags || []).join(' ') + ' ' + x.desc));
@@ -86,7 +90,7 @@
   const gTag = x => `<span class="tag${x.j === '컴시응' ? ' cs' : ''}">${x.r}-${x.g || '?'}-${x.n || '?'}${x.j === '컴시응' ? ' 컴' : ''}</span>`;
   function gRow(x, q, clip) {
     const a = x.j === '정관' ? ANS_BY_KEY[x._k] : null;
-    return `<li class="row" data-g="${x._i}">${gTag(x)}<span class="q${clip ? ' clip' : ''}">${hl(x.q, q)}</span>` +
+    return `<li class="row" data-g="${x._i}">${gTag(x)}${gb(x.gk)}<span class="q${clip ? ' clip' : ''}">${hl(x.q, q)}</span>` +
       (a ? '<span class="tag ok">내 답안</span>' : '') + `<span class="tag g">${esc(x.d)}</span></li>`;
   }
   function ansCard(a) {
@@ -110,7 +114,7 @@
     const tops = T.filter(t => topicTerms(t.n).some(k => hit(x, k))).slice(0, 8);
     const a = x.j === '정관' ? ANS_BY_KEY[x._k] : null;
     const key = (x.tp || x.q).replace(/\([^)]*\)/g, '').trim().split(/\s+/).slice(0, 3).join(' ');
-    openDrawer(`<div class="sub">${x.r}회 ${esc(x.j)} · ${x.g || '?'}교시 ${x.n || '?'}번 · ${esc(x.d)}${x.dt ? ' · ' + esc(x.dt) : ''}</div>
+    openDrawer(`<div class="sub">${gb(x.gk)} ${x.r}회 ${esc(x.j)} · ${x.g || '?'}교시 ${x.n || '?'}번 · ${esc(x.d)}${x.dt ? ' · ' + esc(x.dt) : ''}</div>
       <div class="big">${esc(x.q)}</div>
       <div class="acts">${a && noteUrl(a.f) ? `<a class="btn on" href="${noteUrl(a.f)}">내 답안 열기</a>` : ''}
         <a class="btn" href="#/gichul/${enc(key)}">비슷한 기출 찾기</a><a class="btn" href="#/home/${enc(key)}">전체에서 찾기</a></div>
@@ -119,7 +123,8 @@
   }
   function showTopic(t) {
     const g = gichulFor(t.n), an = answersFor(t.n), im = assetUrl(t.img), nu = noteUrl(t.note);
-    openDrawer(`<div class="sub">${esc(t.d)} › ${esc(t.g)} · ${t.id}</div><div class="big">${esc(t.n)}</div>
+    openDrawer(`<div class="sub">${esc(t.d)} › ${esc(t.g)} · ${t.id}</div><div class="big">${gb(t.gk)} ${esc(t.n)}</div>
+      <div class="sub">등급 근거: ${esc(t.why || '')} (${t.sc}점)</div>
       <div class="acts"><a class="btn on" href="#/rel/${t.id}">관계 보기</a><a class="btn" href="#/map/${enc(t.d)}/${t.id}">큰 지도에서 보기</a>
         ${nu ? `<a class="btn" href="${nu}">노트</a>` : ''}</div>
       ${t.kw && t.kw.length ? `<h3>키워드</h3>${t.kw.map(k => `<span class="kw" data-q="${esc(k)}">${esc(k)}</span>`).join('')}` : ''}
@@ -175,7 +180,7 @@
       res.innerHTML =
         sec('기출', g.length, `<ul class="list card">${g.slice(0, 12).map(x => gRow(x, q, true)).join('')}</ul>`, g.length > 12 ? ` <a href="#/gichul/${enc(q)}" style="font-size:13px">전체 보기 →</a>` : '') +
         sec('내 답안', a.length, `<div class="grid">${a.slice(0, 8).map(ansCard).join('')}</div>`) +
-        sec('마인드맵 토픽', t.length, `<div class="card kv">${t.slice(0, 40).map(x => `<span class="kw" data-t="${x.id}">${hl(x.n, q)} <small class="sub">${esc(x.d)}</small></span>`).join('')}</div>`) +
+        sec('마인드맵 토픽', t.length, `<div class="card kv">${t.slice().sort((a, b) => a.gk - b.gk).slice(0, 40).map(x => `<span class="kw" data-t="${x.id}">${gb(x.gk)} ${hl(x.n, q)} <small class="sub">${esc(x.d)}</small></span>`).join('')}</div>`) +
         sec('단어', ab.length + du.length + te.length, `<div class="card"><table class="t"><tbody>` +
           ab.slice(0, 10).map(x => `<tr><td class="k">${hl(x.a, q)}</td><td>${hl(x.f, q)}</td><td>${hl(x.m, q)}</td></tr>`).join('') +
           du.slice(0, 8).map(x => `<tr><td class="k">${hl(x.t, q)}</td><td><b>${hl(x.a, q)}</b> <span class="sub">두음</span></td><td>${hl(x.m, q)}</td></tr>`).join('') +
@@ -199,6 +204,7 @@
     const last = Math.max(...G.map(x => x.r));
     const rounds = [...new Set(G.map(x => x.r))].sort((a, b) => b - a).slice(0, 6);
     return `<div class="menu">
+      <a class="card top" href="#/top"><i>${T.filter(t => t.gk === 0).length}토픽</i><b>★ 최상 — 무조건 나올 것</b><span>최상·상·중·하 등급별로 토픽 · 꼭 나올 것 · 기출을 한 화면에</span></a>
       <a class="card" href="#/gichul"><i>${G.length}문제</i><b>기출</b><span>116~${last}회 정관·컴시응. 키워드·회차·분야로 바로 찾기</span></a>
       <a class="card" href="#/map"><i>${T.length}토픽</i><b>큰 마인드맵</b><span>11개 분야 → 상위 토픽 → 토픽 → 목차·키워드·두음. 펼치고 확대</span></a>
       <a class="card" href="#/rel"><i>관계</i><b>토픽 관계</b><span>같은 묶음 · 안에 나온 개념 · 나를 언급한 토픽 + 관련 기출</span></a>
@@ -212,7 +218,7 @@
   }
 
   // ---------- 기출
-  const gState = { q: '', j: '정관', g: 0, d: '', from: 0, group: false, n: 150 };
+  const gState = { q: '', j: '정관', g: 0, d: '', gr: -1, from: 0, group: false, n: 150 };
   function viewGichul(arg) {
     if (arg != null) {
       const s = decodeURIComponent(arg);
@@ -225,7 +231,8 @@
         <select id="gfrom"><option value="0">전체 회차</option>${[135, 130, 125, 120].map(r => `<option value="${r}">${r}회 이후</option>`).join('')}${rounds.map(r => `<option value="=${r}">${r}회만</option>`).join('')}</select>
         <button class="btn" id="ggroup">토픽별로 묶기</button></div>
       <div class="chips" id="gj">${['정관', '컴시응', '전체'].map(j => `<span class="chip" data-j="${j}">${j}</span>`).join('')}
-        <span style="width:10px"></span>${[0, 1, 2, 3, 4].map(g => `<span class="chip" data-gy="${g}">${g ? g + '교시' : '모든 교시'}</span>`).join('')}</div>
+        <span style="width:10px"></span>${[0, 1, 2, 3, 4].map(g => `<span class="chip" data-gy="${g}">${g ? g + '교시' : '모든 교시'}</span>`).join('')}
+        <span style="width:10px"></span>${[-1, 0, 1, 2, 3].map(k => `<span class="chip" data-gk="${k}">${k < 0 ? '모든 등급' : GR[k]}</span>`).join('')}</div>
       <div class="chips" id="gd"><span class="chip" data-d="">모든 분야</span>${DOMS.map(d => `<span class="chip" data-d="${esc(d)}">${esc(d)}</span>`).join('')}</div>
       <p class="sub" id="gcount"></p><div class="card" id="glist"></div>`;
     const input = $('#gq');
@@ -234,9 +241,10 @@
       main.querySelectorAll('[data-j]').forEach(c => c.classList.toggle('on', c.dataset.j === gState.j));
       main.querySelectorAll('[data-gy]').forEach(c => c.classList.toggle('on', +c.dataset.gy === gState.g));
       main.querySelectorAll('[data-d]').forEach(c => c.classList.toggle('on', c.dataset.d === gState.d));
+      main.querySelectorAll('[data-gk]').forEach(c => c.classList.toggle('on', +c.dataset.gk === gState.gr));
       $('#ggroup').classList.toggle('on', gState.group);
       const gs = parseQuery(gState.q), f = String(gState.from);
-      const rows = G.filter(x => (gState.j === '전체' || x.j === gState.j) && (!gState.g || x.g === gState.g) && (!gState.d || x.d === gState.d) &&
+      const rows = G.filter(x => (gState.j === '전체' || x.j === gState.j) && (!gState.g || x.g === gState.g) && (!gState.d || x.d === gState.d) && (gState.gr < 0 || x.gk === gState.gr) &&
         (f[0] === '=' ? x.r === +f.slice(1) : x.r >= +f) && match(x, gs));
       $('#gcount').textContent = `${rows.length}문제` + (rows.length ? ` · ${Math.min(...rows.map(x => x.r))}~${Math.max(...rows.map(x => x.r))}회` : '');
       const list = $('#glist');
@@ -245,7 +253,7 @@
         const by = {};
         rows.forEach(x => { const k = norm(x.tp || x.q); (by[k] = by[k] || []).push(x); });
         const grp = Object.values(by).sort((a, b) => b.length - a.length || b[0].r - a[0].r).slice(0, gState.n);
-        list.innerHTML = '<ul class="list">' + grp.map(v => `<li class="row" data-g="${v[0]._i}"><span class="tag">${v.length}회 출제</span><span class="q">${hl(v[0].tp || v[0].q, gState.q)}<br><span class="sub">${v.map(x => `${x.r}-${x.g}${x.j === '컴시응' ? '컴' : ''}`).join(' · ')}</span></span><span class="tag g">${esc(v[0].d)}</span></li>`).join('') + '</ul>';
+        list.innerHTML = '<ul class="list">' + grp.map(v => `<li class="row" data-g="${v[0]._i}"><span class="tag">${v.length}회 출제</span>${gb(Math.min(...v.map(x => x.gk)))}<span class="q">${hl(v[0].tp || v[0].q, gState.q)}<br><span class="sub">${v.map(x => `${x.r}-${x.g}${x.j === '컴시응' ? '컴' : ''}`).join(' · ')}</span></span><span class="tag g">${esc(v[0].d)}</span></li>`).join('') + '</ul>';
       } else {
         list.innerHTML = '<ul class="list">' + rows.slice(0, gState.n).map(x => gRow(x, gState.q)).join('') + '</ul>' +
           (rows.length > gState.n ? `<button class="more" id="gmore">더 보기 (${rows.length - gState.n}문제 남음)</button>` : '');
@@ -257,7 +265,7 @@
     $('#ggroup').onclick = () => { gState.group = !gState.group; render(); };
     main.addEventListener('click', e => {
       const c = e.target.closest('.chip'); if (!c) return;
-      if (c.dataset.j) gState.j = c.dataset.j; else if (c.dataset.gy != null) gState.g = +c.dataset.gy; else if (c.dataset.d != null) gState.d = c.dataset.d; else return;
+      if (c.dataset.j) gState.j = c.dataset.j; else if (c.dataset.gk != null) gState.gr = +c.dataset.gk; else if (c.dataset.gy != null) gState.g = +c.dataset.gy; else if (c.dataset.d != null) gState.d = c.dataset.d; else return;
       gState.n = 150; render();
     });
     render();
@@ -267,7 +275,7 @@
   // ---------- 큰 마인드맵
   const ROW = 30, GAP = 40;
   let mapRoot = null, mapUid = 0;
-  const mapView = { x: 30, y: 80, k: 1, dom: '', hits: [], hi: 0, cur: null };
+  const mapView = { x: 30, y: 80, k: 1, dom: '', hits: [], hi: 0, cur: null, gf: 9 };
   function prep(n, depth, parent) {
     n._d = depth; n._p = parent; n._u = ++mapUid;
     (n.c || []).forEach(c => prep(c, depth + 1, n));
@@ -276,10 +284,13 @@
     if (mapRoot) return;
     mapRoot = { t: '정보관리기술사', c: M.order.map(d => M.trees[d]) };
     prep(mapRoot, 0, null);
+    // 등급: 토픽 = 자기 등급, 위쪽 가지 = 아래 토픽 중 가장 높은 등급, 토픽 아래(목차) = 그대로 보임
+    (function best(n, inTopic) { if (inTopic) { n._best = 0; (n.c || []).forEach(c => best(c, true)); return 0; } if (n.id) { n._gk = TID[n.id] ? TID[n.id].gk : 2; n._best = n._gk; (n.c || []).forEach(c => best(c, true)); return n._best; } n._best = Math.min(9, ...(n.c || []).map(c => best(c, false))); return n._best; })(mapRoot, false);
     mapRoot.c.forEach(d => { d._tc = 0; (function mark(n) { n._dom = d.t; if (n.id) d._tc++; (n.c || []).forEach(mark); })(d); });
   }
   const meas = (() => { const c = document.createElement('canvas').getContext('2d'); return (s, bold, size) => { c.font = `${bold ? 700 : 400} ${size || 13}px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif`; return c.measureText(s).width; }; })();
-  const label = n => (n.t.length > 44 ? n.t.slice(0, 43) + '…' : n.t);
+  const label = n => { const t = (n._gk === 0 ? '★ ' : '') + n.t; return t.length > 44 ? t.slice(0, 43) + '…' : t; };
+  const shown = n => (mapView.gf >= 3 ? n.c : n.c.filter(c => c._best <= mapView.gf));
   function setOpenDepth(root, depth) { (function w(n) { n._o = n._d - root._d < depth && !!(n.c && n.c.length); (n.c || []).forEach(w); })(root); }
   function viewMap(a1, a2) {
     buildMapRoot();
@@ -289,6 +300,7 @@
       <div class="maptools"><input id="mq" type="search" placeholder="지도에서 찾기" autocomplete="off"><span class="sub" id="mcount"></span>
         <button class="btn" id="mprev" hidden>◀</button><button class="btn" id="mnext" hidden>▶</button>
         <span style="flex:1"></span>
+        <button class="btn" data-gf="0">★ 최상만</button><button class="btn" data-gf="1">상 이상</button><span style="width:6px"></span>
         <button class="btn" data-lv="1">분야</button><button class="btn" data-lv="2">상위 토픽</button><button class="btn" data-lv="3">토픽</button><button class="btn" data-lv="4">목차</button><button class="btn" data-lv="9">전부</button>
         <button class="btn" id="mminus">−</button><button class="btn" id="mplus">＋</button><button class="btn" id="mfit">맞춤</button></div>
       <div id="mapPan"><div id="mapInner"><svg><g id="mapLinks"></g></svg><div id="mapNodes"></div></div></div>
@@ -299,11 +311,11 @@
     const widthOf = (n, d) => Math.ceil(meas(label(n), true, d === 0 ? 15 : 13) * 1.04) + 24 + (n.c && n.c.length ? 16 : 0) + (n.id ? 20 : 0);
     function layoutSide(kids, side, startX) {
       const list = [], maxW = [];
-      const collect = (n, d) => { n._vd = d; n._side = side; n._w = widthOf(n, d); maxW[d] = Math.max(maxW[d] || 0, n._w); list.push(n); if (n._o) n.c.forEach(c => collect(c, d + 1)); };
+      const collect = (n, d) => { n._vd = d; n._side = side; n._w = widthOf(n, d); maxW[d] = Math.max(maxW[d] || 0, n._w); list.push(n); n._k = n._o ? shown(n) : []; if (!n._k.length) n._k = null; if (n._k) n._k.forEach(c => collect(c, d + 1)); };
       kids.forEach(k => collect(k, 1));
       const colX = []; colX[1] = startX; for (let d = 1; d < maxW.length; d++) colX[d + 1] = colX[d] + maxW[d] + GAP;
       let y = 0;
-      const place = n => { if (n._o) { n.c.forEach(place); n._y = (n.c[0]._y + n.c[n.c.length - 1]._y) / 2; } else { n._y = y; y += ROW; } };
+      const place = n => { if (n._k) { n._k.forEach(place); n._y = (n._k[0]._y + n._k[n._k.length - 1]._y) / 2; } else { n._y = y; y += ROW; } };
       kids.forEach(place);
       const off = -(y - ROW) / 2;
       list.forEach(n => { n._y += off; n._x = side > 0 ? colX[n._vd] : -(colX[n._vd] + n._w); });
@@ -314,10 +326,10 @@
       root._vd = 0; root._side = 1; root._w = widthOf(root, 0); root._x = -root._w / 2; root._y = 0;
       visible = [root];
       if (!root._o) return;
-      let right = root.c, left = [];
+      let right = shown(root), left = [];
       if (root === mapRoot) {
         const total = root.c.reduce((a, d) => a + d._tc, 0); let acc = 0; right = [];
-        root.c.forEach(d => { (acc < total / 2 ? right : left).push(d); acc += d._tc; });
+        shown(root).forEach(d => { (acc < total / 2 ? right : left).push(d); acc += d._tc; });
       }
       visible = visible.concat(layoutSide(right, 1, root._w / 2 + GAP), layoutSide(left, -1, root._w / 2 + GAP));
     }
@@ -325,7 +337,7 @@
       layout();
       nodesEl.innerHTML = visible.map(n => {
         const cls = ['mn', 'd' + Math.min(n._vd + (root === mapRoot ? 0 : 1), 3)];
-        if (n.c && n.c.length) cls.push('has'); if (n._o) cls.push('open'); if (n.id) cls.push('tp', 'w' + n.w);
+        if (n.c && n.c.length) cls.push('has'); if (n._o) cls.push('open'); if (n.id) cls.push('tp', 'k' + n._gk);
         if (mapView.hits.includes(n)) cls.push('hit'); if (mapView.cur === n) cls.push('cur');
         const isDom = n._p === mapRoot;
         return `<div class="${cls.join(' ')}" data-u="${n._u}" style="left:${n._x}px;top:${n._y}px;width:${n._w}px${isDom ? `;background:${domColor(n.t)}` : ''}" title="${esc(n.t)}">${esc(label(n))}${n.id ? `<span class="go" data-t="${n.id}">↗</span>` : ''}</div>`;
@@ -358,7 +370,10 @@
       const ox = n._x, oy = n._y; n._o = !n._o; draw();
       mapView.x += (ox - n._x) * mapView.k; mapView.y += (oy - n._y) * mapView.k; apply();
     });
-    main.querySelector('.maptools').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (!b) return; const whole = root === mapRoot; setOpenDepth(root, Math.min(+b.dataset.lv, whole ? 5 : 99) - (whole ? 0 : 1) || 1); draw(); fit(); });
+    main.querySelector('.maptools').addEventListener('click', e => {
+      const f = e.target.closest('[data-gf]');
+      if (f) { const v = +f.dataset.gf; mapView.gf = mapView.gf === v ? 9 : v; main.querySelectorAll('[data-gf]').forEach(x => x.classList.toggle('on', +x.dataset.gf === mapView.gf)); setOpenDepth(root, mapView.gf < 3 ? (root === mapRoot ? 3 : 2) : 2); draw(); fit(); return; }
+      const b = e.target.closest('[data-lv]'); if (!b) return; const whole = root === mapRoot; setOpenDepth(root, Math.min(+b.dataset.lv, whole ? 5 : 99) - (whole ? 0 : 1) || 1); draw(); fit(); });
     main.querySelector('.mapdom').addEventListener('click', e => { const c = e.target.closest('[data-md]'); if (c) { history.replaceState(null, '', '#/map' + (c.dataset.md ? '/' + enc(c.dataset.md) : '')); setDom(c.dataset.md); } });
     const zoom = (f, cx, cy) => { const r = pan.getBoundingClientRect(); cx = cx == null ? r.width / 2 : cx; cy = cy == null ? r.height / 2 : cy; const k = Math.max(0.1, Math.min(2.5, mapView.k * f)); mapView.x = cx - (cx - mapView.x) * (k / mapView.k); mapView.y = cy - (cy - mapView.y) * (k / mapView.k); mapView.k = k; apply(); };
     $('#mplus').onclick = () => zoom(1.25); $('#mminus').onclick = () => zoom(0.8); $('#mfit').onclick = fit;
@@ -383,7 +398,7 @@
     }, 200));
     $('#mnext').onclick = () => { mapView.hi = (mapView.hi + 1) % mapView.hits.length; focusHit(); };
     $('#mprev').onclick = () => { mapView.hi = (mapView.hi - 1 + mapView.hits.length) % mapView.hits.length; focusHit(); };
-    mapView.hits = []; mapView.cur = null;
+    mapView.hits = []; mapView.cur = null; mapView.gf = 9;
     setDom(dom && M.trees[dom] ? dom : '');
     if (a2) { let tgt = null; (function f(n) { if (n.id === a2) tgt = n; (n.c || []).forEach(f); })(root); if (tgt) { reveal(tgt); tgt._o = true; mapView.cur = tgt; draw(); mapView.k = 1; center(tgt); } }
   }
@@ -417,7 +432,7 @@
     const list = $('#rlist'), rq = $('#rq');
     const renderList = () => {
       const gs = parseQuery(rq.value);
-      list.innerHTML = DOMS.map(d => { const ts = T.filter(t => t.d === d && match(t, gs)); return ts.length ? `<h4>${esc(d)} (${ts.length})</h4>` + ts.map(t => `<a class="row${cur && t.id === cur.id ? ' on' : ''}" href="#/rel/${t.id}" style="color:inherit"><span class="q">${esc(t.n)}</span></a>`).join('') : ''; }).join('') || '<div class="empty">없음</div>';
+      list.innerHTML = DOMS.map(d => { const ts = T.filter(t => t.d === d && match(t, gs)).sort((a, b) => a.gk - b.gk); return ts.length ? `<h4>${esc(d)} (${ts.length})</h4>` + ts.map(t => `<a class="row${cur && t.id === cur.id ? ' on' : ''}" href="#/rel/${t.id}" style="color:inherit"><span class="q">${esc(t.n)}</span>${gb(t.gk)}</a>`).join('') : ''; }).join('') || '<div class="empty">없음</div>';
     };
     rq.addEventListener('input', debounce(renderList, 120)); renderList();
     const on = list.querySelector('.on'); if (on) on.scrollIntoView({ block: 'center' });
@@ -425,7 +440,7 @@
     if (!cur) { rm.innerHTML = '<div class="card empty">왼쪽에서 토픽을 고르거나, 찾기에서 토픽을 누르면 관계도가 나옵니다.</div>'; return; }
     const g = gichulFor(cur.n), an = answersFor(cur.n), im = assetUrl(cur.img), nu = noteUrl(cur.note);
     rm.innerHTML = `<div class="card">${relSvg(cur)}<div class="legend">${Object.values(REL).map(v => `<span><i style="background:${v[1]}"></i>${v[0]}</span>`).join('')}</div></div>
-      <div class="card kv" style="margin-top:14px"><div class="sub">${esc(cur.d)} › ${esc(cur.g)} · ${cur.id}</div><div style="font-size:18px;font-weight:700;margin:2px 0 8px">${esc(cur.n)}</div>
+      <div class="card kv" style="margin-top:14px"><div class="sub">${esc(cur.d)} › ${esc(cur.g)} · ${cur.id}</div><div style="font-size:18px;font-weight:700;margin:2px 0 2px">${gb(cur.gk)} ${esc(cur.n)}</div><div class="sub" style="margin-bottom:8px">등급 근거: ${esc(cur.why || '')} (${cur.sc}점)</div>
         <div class="acts" style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn" href="#/map/${enc(cur.d)}/${cur.id}">큰 지도에서 보기</a><a class="btn" href="#/flow/${enc(cur.d)}">${esc(cur.d)} 흐름</a>${nu ? `<a class="btn" href="${nu}">노트</a>` : ''}</div>
         ${cur.kw && cur.kw.length ? `<h3>키워드</h3>${cur.kw.map(k => `<span class="kw" data-q="${esc(k)}">${esc(k)}</span>`).join('')}` : ''}
         <h3>관련 기출 (${g.length})</h3>${g.length ? `<ul class="list">${g.slice(0, 20).map(y => gRow(y, '', true)).join('')}</ul>` : '<span class="sub">이름으로 찾은 기출이 없습니다.</span>'}
@@ -522,8 +537,28 @@
     $('#nq').addEventListener('input', debounce(render, 120)); render();
   }
 
+  // ---------- 등급별 보기
+  function viewTop(arg) {
+    const k = Math.max(0, GR.indexOf(arg ? decodeURIComponent(arg) : '최상'));
+    const ts = T.filter(t => t.gk === k), gs = G.filter(x => x.gk === k && x.j === '정관');
+    const must = k === 0 ? DOMS.map(d => [d, (S[d] && S[d].must) || []]).filter(x => x[1].length) : [];
+    main.innerHTML = `<h1>등급별 보기</h1>
+      <div class="chips">${GR.map((g, i) => `<a class="chip${i === k ? ' on' : ''}" href="#/top/${enc(g)}">${i === 0 ? '★ ' : ''}${g} <small>토픽 ${T.filter(t => t.gk === i).length} · 기출 ${G.filter(x => x.gk === i && x.j === '정관').length}</small></a>`).join('')}</div>
+      <details class="card rule"><summary>등급은 이렇게 정했습니다 (누르면 펼침)</summary>
+        <table class="t"><tbody>
+        <tr><td class="k">토픽 점수</td><td>서브노트 중요도(상 3 · 중 1) + 기출 회차 수(4회↑ 3 · 2~3회 2 · 1회 1) + 최근 출제(135회↑ 2 · 130~134회 1) + 분야 흐름 "꼭 나올 것"(3)</td></tr>
+        <tr><td class="k">토픽 등급</td><td>최상 9점↑ · 상 6~8 · 중 3~5 · 하 0~2 — 최상은 "꼭 나올 것"에 올라 있어야만 나옵니다</td></tr>
+        <tr><td class="k">기출 점수</td><td>같은 토픽 반복(3회↑ 3 · 2회 2) + 최근(135회↑ 2 · 130~134회 1) + 걸린 토픽 등급(최상 3 · 상 2 · 중 1)</td></tr>
+        <tr><td class="k">기출 등급</td><td>최상 6점↑ · 상 4~5 · 중 2~3 · 하 0~1</td></tr></tbody></table></details>
+      <h2>${gb(k)} 토픽 <small>${ts.length}개 · 누르면 그림·기출·답안</small> <a href="#/map" style="font-size:13px">지도에서 보기 →</a></h2>
+      ${DOMS.map(d => { const r = ts.filter(t => t.d === d).sort((a, b) => b.sc - a.sc); return r.length ? `<div class="grp"><h3 style="color:${domColor(d)}">${esc(d)} <small class="sub">${r.length}</small></h3><div class="card"><ul class="list">${r.map(t => `<li class="row" data-t="${t.id}">${gb(t.gk)}<span class="q"><b>${esc(t.n)}</b><br><span class="sub">${esc(t.why || '')}</span></span><span class="tag g">${t.sc}점</span></li>`).join('')}</ul></div></div>` : ''; }).join('') || '<div class="empty card">없음</div>'}
+      ${must.length ? `<h2>꼭 나올 것 <small>분야 흐름 지도에서 · ${must.reduce((a, x) => a + x[1].length, 0)}개</small></h2>` + must.map(([d, ms]) => `<div class="grp"><h3 style="color:${domColor(d)}">${esc(d)} <small class="sub">${ms.length}</small> <a href="#/flow/${enc(d)}" style="font-size:12px;font-weight:400">흐름 보기 →</a></h3><div class="card"><table class="t"><tbody>${ms.map(m => `<tr><td class="k" style="white-space:normal;min-width:170px"><span data-q="${esc(m.t.replace(/\(.*?\)|vs\.?|↔|·/g, ' ').trim().split(/\s+/).slice(0, 2).join(' '))}" style="cursor:pointer">${esc(m.t)}</span></td><td>${esc(m.w)}</td></tr>`).join('')}</tbody></table></div></div>`).join('') : ''}
+      <h2>${gb(k)} 기출 <small>정관 ${gs.length}문제</small></h2>
+      <div class="card"><ul class="list">${gs.slice(0, 300).map(x => gRow(x, '')).join('')}</ul>${gs.length > 300 ? `<a class="more" href="#/gichul" style="display:block;text-align:center">기출 화면에서 등급으로 더 보기 →</a>` : ''}</div>`;
+  }
+
   // ---------- 라우터
-  const VIEWS = { home: viewHome, gichul: viewGichul, map: viewMap, rel: viewRel, flow: viewFlow, words: viewWords, answers: viewAnswers, notes: viewNotes };
+  const VIEWS = { home: viewHome, top: viewTop, gichul: viewGichul, map: viewMap, rel: viewRel, flow: viewFlow, words: viewWords, answers: viewAnswers, notes: viewNotes };
   function route() {
     const parts = location.hash.replace(/^#\/?/, '').split('/');
     const v = VIEWS[parts[0]] ? parts[0] : 'home';
