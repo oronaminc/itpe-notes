@@ -506,7 +506,12 @@ def cmd_post(root, qout, hub):
     qi = os.path.join(qout, 'index.html')
     if os.path.exists(qi):
         shutil.move(qi, os.path.join(qout, 'notes.html'))
-    shutil.copy(os.path.join(site, 'index.html'), qi)
+    # 브라우저가 옛 스크립트를 붙잡지 않게 주소에 빌드 시각을 붙임
+    import time
+    stamp = str(int(time.time()))
+    html = read(os.path.join(site, 'index.html'))
+    html = re.sub(r'"(hub/[^"?]+\.(?:js|css))"', lambda m: f'"{m.group(1)}?v={stamp}"', html)
+    open(qi, 'w', encoding='utf-8').write(html)
     print(f'허브 얹기: 노트 주소 {len(notes)}개 · 그림 {len(assets)}개 (못 찾음 {miss})')
 
 
